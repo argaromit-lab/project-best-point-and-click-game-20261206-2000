@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111d27">
+  <title>The Last Postmark</title>
+  <link rel="stylesheet" href="./styles/game.css">
+</head>
+<body>
+  <main id="app" class="app-shell">
+    <section id="title-screen" class="title-screen" aria-labelledby="title-heading">
+      <img class="title-art" src="./assets/scenes/harbor.svg" alt="Rain over a small coastal pier and its distant lighthouse">
+      <div class="title-wash" aria-hidden="true"></div>
+      <div class="title-copy">
+        <div class="postal-mark" aria-hidden="true"><span>08</span><i></i><span>17</span></div>
+        <p class="title-place">Brinefall · Night route</p>
+        <h1 id="title-heading">The Last<br>Postmark</h1>
+        <p class="title-hook">One letter has outlasted the storm.<br>Someone is still waiting for it.</p>
+        <div class="title-actions">
+          <button class="button button-primary" data-start="new">Begin the delivery</button>
+          <button class="button button-secondary" data-start="continue" hidden>Continue the route</button>
+        </div>
+        <p class="title-footnote">A point-and-click mystery · Best with a mouse</p>
+      </div>
+      <div class="title-dateline">Saltwater District <span>·</span> 08:17</div>
+    </section>
+
+    <section id="game-screen" class="game-screen" aria-label="The Last Postmark game" hidden>
+      <header class="topbar">
+        <div class="wordmark">
+          <span class="wordmark-stamp" aria-hidden="true"><span></span></span>
+          <span class="wordmark-name">The Last Postmark</span>
+        </div>
+        <div class="route-meta">
+          <span id="location-name" class="location-name">Harbor arrival</span>
+          <span class="route-divider" aria-hidden="true"></span>
+          <span id="objective-line" class="objective-line">Find the route through town.</span>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" data-action="journal" aria-label="Open journal" title="Journal (J)">
+            <span class="button-glyph glyph-journal" aria-hidden="true"></span><span>Journal</span>
+          </button>
+          <button class="icon-button" data-action="hint" aria-label="Ask for a hint" title="Hint (H)">
+            <span class="button-glyph glyph-hint" aria-hidden="true"></span><span>Hint</span>
+          </button>
+          <button class="icon-button sound-button" data-action="sound" aria-label="Turn sound on" title="Sound">
+            <span class="button-glyph glyph-sound" aria-hidden="true"></span><span>Sound off</span>
+          </button>
+          <button class="icon-button" data-action="pause" aria-label="Pause and settings" title="Pause (Escape)">
+            <span class="button-glyph glyph-pause" aria-hidden="true"></span><span>Pause</span>
+          </button>
+        </div>
+      </header>
+
+      <section id="scene-stage" class="scene-stage" aria-label="Painted scene">
+        <img id="scene-art" class="scene-art" src="./assets/scenes/harbor.svg" alt="">
+        <div class="scene-shade" aria-hidden="true"></div>
+        <div class="rain-layer" aria-hidden="true"></div>
+        <div class="lantern-halo" aria-hidden="true"></div>
+        <div id="hotspot-layer" class="hotspot-layer"></div>
+        <img id="courier" class="courier" src="./assets/courier.svg" alt="The courier in a long raincoat, with a satchel and brass lantern">
+        <div class="scene-caption"><span id="scene-caption-title">The low-tide pier</span><span id="scene-caption-weather">Rain on the harbor road</span></div>
+        <div id="scene-status" class="scene-status" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="lower-dock" aria-label="Dialogue and inventory">
+        <div class="dock-toolbar">
+          <nav id="route-nav" class="route-nav" aria-label="Places in Brinefall"></nav>
+          <div class="hint-readout" id="hint-readout" aria-live="polite"></div>
+          <button class="text-button" data-action="restart">Restart route</button>
+        </div>
+        <div class="dock-panels">
+          <section class="dialogue-panel" aria-label="Dialogue">
+            <div id="speaker-mark" class="speaker-mark" aria-hidden="true"></div>
+            <div class="dialogue-copy">
+              <div class="dialogue-heading"><span id="speaker-name">Courier</span><span class="dialogue-rule"></span><span class="dialogue-cue">Click to continue</span></div>
+              <p id="dialogue-text" aria-live="polite">The destination has washed away. The postmark still says 08:17.</p>
+            </div>
+            <button class="advance-button" data-action="advance" aria-label="Advance dialogue"><span aria-hidden="true">›</span></button>
+          </section>
+          <section id="inventory-panel" class="inventory-panel" aria-label="Inventory">
+            <div class="inventory-heading"><span>Your satchel</span><span id="inventory-count" class="inventory-count">2 objects</span></div>
+            <div id="inventory-list" class="inventory-list" role="list"></div>
+            <div class="inventory-instruction" id="inventory-instruction">Choose an object, then a place to use it.</div>
+          </section>
+        </div>
+      </section>
+      <div id="overlay-root" class="overlay-root" aria-live="polite"></div>
+    </section>
+    <p id="screen-reader-status" class="visually-hidden" role="status" aria-live="polite"></p>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
