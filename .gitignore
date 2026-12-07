@@ -4,3 +4,6 @@ out/
 THE_LAST_POSTMARK_DESIGN_PACK/
 THE_LAST_POSTMARK_VISUAL_REFINEMENT_PACK/
 node_modules/
+__pycache__/
+*.pyc
+art-src/paintings/

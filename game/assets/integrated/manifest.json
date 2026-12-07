@@ -1,0 +1,20 @@
+{
+  "origin": "Wholly original path drawing in art-src/original-cast.mjs; no reference-image input.",
+  "canvas": [
+    420,
+    980
+  ],
+  "viewBox": [
+    0,
+    0,
+    340,
+    816
+  ],
+  "footAnchor": [
+    0.5,
+    1
+  ],
+  "portraits": "Same original body model, closer camera",
+  "frames": 6,
+  "interiorOpacity": 1
+}

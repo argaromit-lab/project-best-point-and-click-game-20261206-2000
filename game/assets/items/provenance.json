@@ -1,0 +1,13 @@
+{
+  "origin": "Original path drawing in art-src/original-objects.mjs",
+  "imageInputs": [],
+  "ids": [
+    "letter",
+    "brassToken",
+    "routeSlip",
+    "brassKey",
+    "clockHand",
+    "fuse",
+    "lensPrism"
+  ]
+}

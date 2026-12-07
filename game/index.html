@@ -6,15 +6,17 @@
   <meta name="theme-color" content="#111d27">
   <title>The Last Postmark</title>
   <link rel="stylesheet" href="./styles/game.css">
+  <link rel="stylesheet" href="./styles/world.css">
+<style id="gesso-text-wrap">h1,h2,h3{text-wrap:balance}p,li,figcaption,blockquote{text-wrap:pretty}</style>
+<style id="gesso-font-smoothing">html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}</style>
+<style id="gesso-image-outline">img:not([data-illustration]):not([data-icon]):not([aria-hidden="true"]){outline:1px solid rgba(0,0,0,0.05);outline-offset:-1px}</style>
 </head>
 <body>
   <main id="app" class="app-shell">
     <section id="title-screen" class="title-screen" aria-labelledby="title-heading">
-      <img class="title-art" src="./assets/scenes/harbor.svg" alt="Rain over a small coastal pier and its distant lighthouse">
+      <img class="title-art" data-illustration src="./assets/painted/harbor.webp" alt="Rain over a small coastal pier and its distant lighthouse">
       <div class="title-wash" aria-hidden="true"></div>
       <div class="title-copy">
-        <div class="postal-mark" aria-hidden="true"><span>08</span><i></i><span>17</span></div>
-        <p class="title-place">Brinefall · Night route</p>
         <h1 id="title-heading">The Last<br>Postmark</h1>
         <p class="title-hook">One letter has outlasted the storm.<br>Someone is still waiting for it.</p>
         <div class="title-actions">
@@ -54,12 +56,17 @@
       </header>
 
       <section id="scene-stage" class="scene-stage" aria-label="Painted scene">
-        <img id="scene-art" class="scene-art" src="./assets/scenes/harbor.svg" alt="">
-        <div class="scene-shade" aria-hidden="true"></div>
+        <div id="scene-world" class="scene-world">
+        <img id="scene-art" class="scene-art" data-illustration src="./assets/painted/harbor.webp" alt="">
+        <div id="courier-shadow" class="ground-shadow" aria-hidden="true"></div>
+        <div id="elena-shadow" class="ground-shadow elena-shadow" aria-hidden="true" hidden></div>
         <div class="rain-layer" aria-hidden="true"></div>
-        <div class="lantern-halo" aria-hidden="true"></div>
+        <div class="water-sheen" aria-hidden="true"></div>
+        <div id="machine-light" class="machine-light" aria-hidden="true"></div>
         <div id="hotspot-layer" class="hotspot-layer"></div>
-        <img id="courier" class="courier" src="./assets/courier.svg" alt="The courier in a long raincoat, with a satchel and brass lantern">
+        <img id="courier" class="courier" data-illustration src="./assets/integrated/courier.png" alt="The courier in a long raincoat, with a satchel and brass lantern">
+        <div class="scene-shade" aria-hidden="true"></div>
+        </div>
         <div class="scene-caption"><span id="scene-caption-title">The low-tide pier</span><span id="scene-caption-weather">Rain on the harbor road</span></div>
         <div id="scene-status" class="scene-status" role="status" aria-live="polite"></div>
       </section>

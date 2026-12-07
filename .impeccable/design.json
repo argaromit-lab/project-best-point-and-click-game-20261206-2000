@@ -1,0 +1,11 @@
+{
+  "mode": "experience",
+  "direction": "user-specified coastal illustrated mystery",
+  "palette": {"ink":"#142d40","teal":"#244653","umber":"#795a40","brass":"#dfc68d","paper":"#d3c39d","oxblood":"#815044"},
+  "type": {"narrative":"Georgia","controls":"Arial","dialogueDesktopPx":16,"dialogueNarrowPx":15,"dialogueLineHeight":1.4},
+  "scene": {"aspectRatio":[16,9],"raster":[2400,1350],"anchor":"boot-soles midpoint","fit":"contain"},
+  "surfaces": ["game/index.html","game/styles/world.css","game/src/art-presentation.js"],
+  "provenance": "art-src/ASSETS.md",
+  "characterArt": {"raster":[420,980],"origin":"original authored path models","imageInputs":[]},
+  "limitation": "Original textured local illustration; naturalistic hand-painted target not certified after image services rejected generation."
+}

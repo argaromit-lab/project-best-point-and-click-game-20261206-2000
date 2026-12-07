@@ -1,8 +1,33 @@
 import { ITEMS, ROUTE, SCENES } from './content.js';
 import { currentObjective } from './state.js';
+import { paintActors, SCENE_ART, SCENE_LAYOUT } from './art-presentation.js';
 
 const byId = (id) => document.getElementById(id);
 let displayedScene = '';
+let overlayKey = '';
+let returnFocus = '';
+let lastHintText = '';
+let hintObjective = '';
+
+function focusSelector(element) {
+  if (!element || element === document.body) return '';
+  for (const key of ['data-action','data-hotspot','data-item','data-scene','data-overlay-action','data-puzzle-action','data-puzzle-choice']) {
+    if (element.hasAttribute?.(key)) return `[${key}="${CSS.escape(element.getAttribute(key))}"]`;
+  }
+  return element.id ? `#${CSS.escape(element.id)}` : '';
+}
+
+// Preserve native button activation and keep keyboard input inside modal inspections.
+document.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.closest?.('button')) event.stopPropagation();
+  const modal = document.querySelector('#overlay-root [role="dialog"]');
+  if (!modal || event.key !== 'Tab') return;
+  const controls = [...modal.querySelectorAll('button:not([disabled]),[href],input,select,textarea,[tabindex="0"]')].filter(e => e.getClientRects().length);
+  if (!controls.length) return;
+  const first = controls[0], last = controls.at(-1);
+  if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+  else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+}, true);
 
 const ICONS = {
   letter: '<path d="M8 17h40v28H8z"/><path d="m8 20 20 15 20-15"/><path d="m9 44 13-12m26 12L35 32"/><circle cx="29" cy="35" r="3"/>',
@@ -15,7 +40,7 @@ const ICONS = {
 };
 
 function iconFor(id) {
-  return `<svg viewBox="0 0 56 60" aria-hidden="true"><g>${ICONS[id] ?? ICONS.letter}</g></svg>`;
+  return `<img class="painted-item" data-icon src="./assets/items/${id}.png" alt="" width="60" height="60">`;
 }
 
 function escapeHtml(value) {
@@ -23,10 +48,9 @@ function escapeHtml(value) {
 }
 
 function hotspotMarkup(scene, state) {
-  const featureHarbor = state.scene === 'harbor' && !state.flags.lockerOpen;
   return scene.hotspots.map((hotspot) => {
-    const feature = featureHarbor && ['tide-notice', 'parcel-locker', 'ferry-bell'].includes(hotspot.id);
-    return `<button class="hotspot${feature ? ' hotspot-featured' : ''}" type="button" data-hotspot="${hotspot.id}" aria-label="Inspect ${escapeHtml(hotspot.label)}" style="--x:${hotspot.x}%;--y:${hotspot.y}%;--w:${hotspot.w}%;--h:${hotspot.h}%"><span class="hotspot-ring" aria-hidden="true"><i></i></span><span class="hotspot-label">${escapeHtml(hotspot.label)}</span></button>`;
+    const box = SCENE_LAYOUT[state.scene].hotspots[hotspot.id] ?? hotspot;
+    return `<button class="hotspot" type="button" data-hotspot="${hotspot.id}" aria-label="Inspect ${escapeHtml(hotspot.label)}" style="--x:${box.x}%;--y:${box.y}%;--w:${box.w}%;--h:${box.h}%"><span class="hotspot-ring" aria-hidden="true"><i></i></span><span class="hotspot-label">${escapeHtml(hotspot.label)}</span></button>`;
   }).join('');
 }
 
@@ -109,11 +133,18 @@ function endingMarkup(state) {
 
 function bindOverlayActions(handlers) {
   document.querySelectorAll('[data-overlay-action]').forEach((button) => {
-    button.onclick = () => handlers.overlay(button.dataset.overlayAction);
+    button.onclick = () => {
+      if (button.dataset.overlayAction === 'restart' && button.closest('.pause-card') && !button.closest('.confirm-card')) handlers.action('restart');
+      else handlers.overlay(button.dataset.overlayAction);
+    };
   });
 }
 
 export function renderGame(state, handlers) {
+  const focused = focusSelector(document.activeElement);
+  const hadOverlay = overlayKey;
+  const nextOverlay = state.ending ? 'ending' : state.confirmRestart ? 'restart' : state.overlay ?? state.puzzle?.id ?? '';
+  if (nextOverlay && !hadOverlay) returnFocus = focused;
   const screen = byId('game-screen');
   screen.hidden = false;
   screen.classList.toggle('is-paused', state.overlay === 'pause');
@@ -126,11 +157,9 @@ export function renderGame(state, handlers) {
   if (displayedScene !== state.scene) {
     displayedScene = state.scene;
     const art = byId('scene-art');
-    art.src = scene.art;
+    art.src = SCENE_ART[state.scene] ?? scene.art;
     art.alt = `${scene.caption}. ${scene.weather}.`;
     byId('scene-stage').dataset.scene = state.scene;
-    byId('courier').style.left = `${scene.courier.left}%`;
-    byId('courier').style.height = `${scene.courier.height}%`;
   }
   byId('courier').className = `courier pose-${state.pose}`;
   byId('hotspot-layer').innerHTML = hotspotMarkup(scene, state);
@@ -141,6 +170,7 @@ export function renderGame(state, handlers) {
   byId('speaker-name').textContent = state.dialogue.speaker;
   byId('dialogue-text').textContent = state.dialogue.text;
   byId('speaker-mark').textContent = state.dialogue.speaker === 'Reflection' ? 'R' : state.dialogue.speaker === 'Elena' ? 'E' : 'C';
+  paintActors(state);
   const cue = document.querySelector('.dialogue-cue');
   cue.textContent = state.dialogue.queue?.length ? 'Click to continue' : 'Click to inspect';
   byId('scene-status').textContent = state.sceneStatus ?? '';
@@ -152,8 +182,13 @@ export function renderGame(state, handlers) {
   });
   inventoryMarkup(state, handlers);
 
-  byId('hint-readout').textContent = state.hintText;
-  byId('hint-readout').hidden = !state.hintText;
+  if (state.hintText !== lastHintText) {
+    lastHintText = state.hintText;
+    hintObjective = currentObjective(state);
+  }
+  const visibleHint = hintObjective === currentObjective(state) ? state.hintText : '';
+  byId('hint-readout').textContent = visibleHint;
+  byId('hint-readout').hidden = !visibleHint;
   const soundButton = document.querySelector('.sound-button');
   soundButton.setAttribute('aria-label', state.soundEnabled ? 'Turn sound off' : 'Turn sound on');
   soundButton.querySelector('span:last-child').textContent = state.soundEnabled ? 'Sound on' : 'Sound off';
@@ -177,4 +212,12 @@ export function renderGame(state, handlers) {
   document.querySelectorAll('[data-puzzle-action]').forEach((button) => {
     button.onclick = () => handlers.puzzleAction(button.dataset.puzzleAction);
   });
+  overlayKey = nextOverlay;
+  for (const element of [document.querySelector('.topbar'), byId('scene-stage'), document.querySelector('.lower-dock')]) element.inert = Boolean(nextOverlay);
+  if (nextOverlay) {
+    const target = (hadOverlay && focused ? overlayRoot.querySelector(focused) : null) ?? overlayRoot.querySelector('button');
+    target?.focus({preventScroll:true});
+  } else if (hadOverlay) {
+    document.querySelector(returnFocus || '[data-action="journal"]')?.focus({preventScroll:true});
+  } else if (focused) document.querySelector(focused)?.focus({preventScroll:true});
 }
