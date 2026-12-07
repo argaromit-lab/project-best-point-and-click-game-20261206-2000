@@ -147,7 +147,7 @@ export function renderGame(state, handlers) {
   byId('screen-reader-status').textContent = `${scene.title}. ${currentObjective(state)} ${state.dialogue.text}`;
 
   byId('route-nav').innerHTML = routeMarkup(state);
-  document.querySelectorAll('[data-scene]').forEach((button) => {
+  document.querySelectorAll('#route-nav [data-scene]').forEach((button) => {
     button.onclick = () => handlers.travel(button.dataset.scene);
   });
   inventoryMarkup(state, handlers);
@@ -178,4 +178,3 @@ export function renderGame(state, handlers) {
     button.onclick = () => handlers.puzzleAction(button.dataset.puzzleAction);
   });
 }
-
